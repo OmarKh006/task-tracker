@@ -5,6 +5,9 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthController } from './auth/auth.controller';
 import { AuthGuard } from './auth/auth.guard';
 import { env } from './env';
+import { PlanningController } from './planning/planning.controller';
+import { PlanningService } from './planning/planning.service';
+import { PrismaService } from './prisma.service';
 
 @Module({
   imports: [
@@ -13,7 +16,7 @@ import { env } from './env';
     }),
     ThrottlerModule.forRoot([{ limit: 100, ttl: 60_000 }]),
   ],
-  controllers: [AuthController],
-  providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
+  controllers: [AuthController, PlanningController],
+  providers: [{ provide: APP_GUARD, useClass: AuthGuard }, PrismaService, PlanningService],
 })
 export class AppModule {}

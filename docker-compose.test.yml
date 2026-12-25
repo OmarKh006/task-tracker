@@ -1,0 +1,4 @@
+# Used by smoke-test.ps1: runs the temporary test copy on port 3100.
+services:
+  web:
+    ports: !override ["127.0.0.1:3100:3000"]
