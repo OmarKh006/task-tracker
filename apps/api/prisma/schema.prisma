@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WeekStatus {
+  DRAFT
+  PLANNED
+}
+
+enum Method {
+  ONE_THREE_FIVE
+  TOP_THREE
+}
+
+enum Slot {
+  BIG
+  MEDIUM
+  SMALL
+  TOP
+  BONUS
+}
+
+enum ReportType {
+  PLANNING
+  DAILY
+  WEEKLY_TASKS
+  WEEKLY_CHALLENGES
+}
+
+model Week {
+  id         Int         @id @default(autoincrement())
+  weekYear   Int         @map("week_year")
+  weekNumber Int         @map("week_number")
+  startDate  DateTime    @unique @map("start_date") @db.Date
+  status     WeekStatus  @default(DRAFT)
+  days       DayPlan[]
+  tasks      Task[]
+  challenges Challenge[]
+  @@map("week")
+}
+
+model DayPlan {
+  date   DateTime @id @db.Date
+  weekId Int      @map("week_id")
+  method Method
+  week   Week     @relation(fields: [weekId], references: [id])
+  @@map("day_plan")
+}
+
+model Task {
+  id          Int       @id @default(autoincrement())
+  weekId      Int       @map("week_id")
+  title       String
+  day         DateTime? @db.Date
+  slot        Slot?
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+  week        Week      @relation(fields: [weekId], references: [id])
+  @@index([day])
+  @@map("task")
+}
+
+model Challenge {
+  id      Int              @id @default(autoincrement())
+  weekId  Int              @map("week_id")
+  title   String
+  week    Week             @relation(fields: [weekId], references: [id])
+  entries ChallengeEntry[]
+  @@map("challenge")
+}
+
+model ChallengeEntry {
+  id          Int       @id @default(autoincrement())
+  challengeId Int       @map("challenge_id")
+  date        DateTime  @db.Date
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+  notifiedAt  DateTime? @map("notified_at") @db.Timestamptz
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  @@unique([challengeId, date])
+  @@map("challenge_entry")
+}
+
+model Report {
+  id                Int        @id @default(autoincrement())
+  type              ReportType
+  periodKey         String     @map("period_key")
+  telegramMessageId String?    @map("telegram_message_id")
+  sentAt            DateTime?  @map("sent_at") @db.Timestamptz
+  needsUpdate       Boolean    @default(false) @map("needs_update")
+  @@unique([type, periodKey])
+  @@map("report")
+}
+
+model AppState {
+  id          Int      @id @default(1)
+  installedOn DateTime @map("installed_on") @db.Date
+  @@map("app_state")
+}
