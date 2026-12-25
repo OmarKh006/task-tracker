@@ -33,7 +33,7 @@ export class PlanningService {
       where: { day: { lte: toDate(end) }, OR: [{ completedAt: null }, { completedAt: { gte: toDate(addDays(start, -1)) } }, { day: { gte: toDate(start) } }] },
       orderBy: [{ day: 'asc' }, { id: 'asc' }],
     });
-    const view = (t: Task) => ({ id: t.id, title: t.title, slot: t.slot, day: iso(t.day!), status: taskStatus(iso(t.day!), doneOn(t), now) });
+    const view = (t: Task) => ({ id: t.id, title: t.title, slot: t.slot, day: iso(t.day!), doneOn: doneOn(t), status: taskStatus(iso(t.day!), doneOn(t), now) });
     const points = (list: Task[]) => list.filter((t) => t.slot !== 'BONUS').map((t) => taskPoints(iso(t.day!), doneOn(t)));
     const entries = (week?.challenges ?? []).flatMap((c) => c.entries.map((e) => ({ ...e, title: c.title })));
     const challengePoints = (list: typeof entries) => list.map((e) => taskPoints(iso(e.date), doneOn(e)));
@@ -48,7 +48,7 @@ export class PlanningService {
         carried: carried.map(view),
         tasks: own.map(view),
         challenges: entries.filter((e) => iso(e.date) === date)
-          .map((e) => ({ entryId: e.id, challengeId: e.challengeId, title: e.title, done: !!e.completedAt, canTick: challengeOpen(date, now) })),
+          .map((e) => ({ entryId: e.id, challengeId: e.challengeId, title: e.title, done: !!e.completedAt, doneOn: doneOn(e), canTick: challengeOpen(date, now) })),
         score: score(points(own)),
       };
     });

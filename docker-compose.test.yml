@@ -1,4 +1,7 @@
-# Used by smoke-test.ps1: runs the temporary test copy on port 3100.
+# Used by smoke-test.ps1: port 3100, and Telegram switched off so tests send nothing.
 services:
+  api:
+    environment:
+      TELEGRAM_BOT_TOKEN: ""
   web:
     ports: !override ["127.0.0.1:3100:3000"]

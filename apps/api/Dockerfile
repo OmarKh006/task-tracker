@@ -1,5 +1,6 @@
 FROM node:24-slim
-RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+# openssl for Prisma, fonts for the text in report graphs
+RUN apt-get update && apt-get install -y openssl fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package*.json ./
 RUN npm install

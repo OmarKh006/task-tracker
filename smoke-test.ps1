@@ -1,4 +1,5 @@
 # Run from the project folder. Starts a temporary copy with an empty database, tests it, then removes it.
+param([switch]$Telegram)  # -Telegram also sends one real message from your running app
 $ErrorActionPreference = 'Stop'
 $base = 'http://localhost:3100'
 $compose = @('compose', '-p', 'tracker-test', '-f', 'docker-compose.yml', '-f', 'docker-compose.test.yml')
@@ -122,11 +123,27 @@ try {
     }
     $temp = Add-Challenge 'Added by mistake'
     Expect 'Delete a challenge with no history' (Call DELETE "/challenges/$temp") 204
+
+    Write-Host "`n== Reports (stage 3) ==" -ForegroundColor Cyan
+    Expect 'Telegram is switched off in the test copy' (Call POST '/telegram/test') 400
+    & docker @compose exec -T api npm test
+    Report 'Unit tests (rules and report messages)' ($LASTEXITCODE -eq 0)
+    $graph = "const {chartSvg}=require('./dist/reports/format');const {Resvg}=require('@resvg/resvg-js');const png=new Resvg(chartSvg('t',[{label:'Sun',percent:50}]),{font:{loadSystemFonts:true}}).render().asPng();process.exit(png.length>1000?0:1)"
+    & docker @compose exec -T api node -e $graph
+    Report 'Graph image can be created' ($LASTEXITCODE -eq 0)
 } catch {
     Report "Script stopped: $($_.Exception.Message)" $false
 } finally {
     Write-Host "`nRemoving the temporary test copy..." -ForegroundColor Cyan
     & docker @compose down -v
+}
+
+if ($Telegram) {
+    Write-Host "`n== Real Telegram (running app on port 3000) ==" -ForegroundColor Cyan
+    $base = 'http://localhost:3000'
+    $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    Expect 'Log in to the running app' (Call POST '/auth/login' @{ username = $user; password = $password }) 204
+    Expect 'Telegram accepts a test message' (Call POST '/telegram/test') 201
 }
 
 $total = $script:passed + $script:failed
