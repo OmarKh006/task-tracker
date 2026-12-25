@@ -131,6 +131,18 @@ try {
     $graph = "const {chartSvg}=require('./dist/reports/format');const {Resvg}=require('@resvg/resvg-js');const png=new Resvg(chartSvg('t',[{label:'Sun',percent:50}]),{font:{loadSystemFonts:true}}).render().asPng();process.exit(png.length>1000?0:1)"
     & docker @compose exec -T api node -e $graph
     Report 'Graph image can be created' ($LASTEXITCODE -eq 0)
+
+    Write-Host "`n== Screens and graphs (stage 4) ==" -ForegroundColor Cyan
+    $r = Call GET "/stats?from=$week&to=$(Get-Iso ([datetime]$week).AddDays(6))&group=day"
+    Report 'Weekly graph data has 7 days' (@($r.Json | ForEach-Object { $_ }).Count -eq 7)
+    $year = $today.Year
+    $r = Call GET "/stats?from=$year-01-01&to=$year-12-31&group=month"
+    Report 'Yearly graph data has 12 months' (@($r.Json | ForEach-Object { $_ }).Count -eq 12)
+    Expect 'Invalid graph date is refused' (Call GET '/stats?from=abc&to=def&group=day') 400
+    foreach ($path in '/', '/stats', '/login') {
+        $page = Invoke-WebRequest "$base$path" -WebSession $session -UseBasicParsing
+        Report "Page $path loads" ($page.StatusCode -eq 200)
+    }
 } catch {
     Report "Script stopped: $($_.Exception.Message)" $false
 } finally {
