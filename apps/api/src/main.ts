@@ -17,14 +17,25 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
   app.use(cookieParser());
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+  );
 
   // Guards don't cover Swagger's own routes, so they are protected here.
   const jwt = app.get(JwtService);
-  app.use(['/api/docs', '/api/docs-json', '/api/docs-yaml'], (req: Request, res: Response, next: NextFunction) => {
-    jwt.verifyAsync(req.cookies?.[SESSION_COOKIE]).then(() => next(), () => res.status(401).send('Log in first'));
-  });
-  const config = new DocumentBuilder().setTitle(`${appName} API`).addCookieAuth(SESSION_COOKIE).build();
+  app.use(
+    ['/api/docs', '/api/docs-json', '/api/docs-yaml'],
+    (req: Request, res: Response, next: NextFunction) => {
+      jwt.verifyAsync(req.cookies?.[SESSION_COOKIE]).then(
+        () => next(),
+        () => res.status(401).send('Log in first'),
+      );
+    },
+  );
+  const config = new DocumentBuilder()
+    .setTitle(`${appName} API`)
+    .addCookieAuth(SESSION_COOKIE)
+    .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
 
   await app.listen(3001);

@@ -16,8 +16,13 @@ export default function LoginPage() {
         body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))),
       });
       if (res.ok) return window.location.assign('/');
-      setError(res.status === 429 ? 'Too many attempts. Wait a minute.'
-        : res.status === 401 ? 'Wrong username or password.' : 'The server is not ready. Try again.');
+      setError(
+        res.status === 429
+          ? 'Too many attempts. Wait a minute.'
+          : res.status === 401
+            ? 'Wrong username or password.'
+            : 'The server is not ready. Try again.',
+      );
     } catch {
       setError('Cannot reach the server.');
     }
@@ -26,8 +31,14 @@ export default function LoginPage() {
 
   return (
     <form onSubmit={submit}>
-      <label>Username<input name="username" autoComplete="username" required /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+      <label>
+        Username
+        <input name="username" autoComplete="username" required />
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" autoComplete="current-password" required />
+      </label>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy}>Log in</button>
     </form>

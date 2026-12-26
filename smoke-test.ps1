@@ -150,6 +150,14 @@ try {
     }
     Report '.env is not tracked by Git' (-not (& git ls-files .env))
     Report '.env was never committed' (-not (& git log --all --oneline -- .env))
+
+    Write-Host "`n== Code quality (polish phase 1) ==" -ForegroundColor Cyan
+    foreach ($app in 'api', 'web') {
+        & docker @compose exec -T $app npm run lint
+        Report "$app lint" ($LASTEXITCODE -eq 0)
+    }
+    & docker @compose exec -T api npm run format:check
+    Report 'api formatting' ($LASTEXITCODE -eq 0)
 } catch {
     Report "Script stopped: $($_.Exception.Message)" $false
 } finally {

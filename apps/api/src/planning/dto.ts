@@ -13,7 +13,13 @@ export class MethodDto {
 }
 export class UpdateTaskDto {
   @ApiPropertyOptional() @IsOptional() @trim @IsString() @Length(1, 200) title?: string;
-  @ApiPropertyOptional({ nullable: true, example: '2026-12-27', description: 'null returns it to the drafts' })
-  @ValidateIf((o) => o.day != null) @Matches(/^\d{4}-\d{2}-\d{2}$/) day?: string | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    example: '2026-12-27',
+    description: 'null returns it to the drafts',
+  })
+  @ValidateIf((o) => o.day != null)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  day?: string | null;
   @ApiPropertyOptional({ enum: Slot }) @IsOptional() @IsEnum(Slot) slot?: Slot;
 }

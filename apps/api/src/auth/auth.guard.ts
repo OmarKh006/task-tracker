@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable, SetMetadata, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  SetMetadata,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 
@@ -8,10 +14,14 @@ export const Public = () => SetMetadata('public', true);
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly jwt: JwtService, private readonly reflector: Reflector) {}
+  constructor(
+    private readonly jwt: JwtService,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    if (this.reflector.getAllAndOverride('public', [context.getHandler(), context.getClass()])) return true;
+    if (this.reflector.getAllAndOverride('public', [context.getHandler(), context.getClass()]))
+      return true;
     const token = context.switchToHttp().getRequest().cookies?.[SESSION_COOKIE];
     try {
       await this.jwt.verifyAsync(token);
