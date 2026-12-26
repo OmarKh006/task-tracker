@@ -16,7 +16,7 @@ function Report($name, $ok) {
     else { $script:failed++; Write-Host "  FAIL  $name" -ForegroundColor Red }
 }
 function Call($method, $path, $body = $null) {
-    $req = @{ Method = $method; Uri = "$base/api$path"; WebSession = $session; UseBasicParsing = $true }
+    $req = @{ Method = $method; Uri = "$base/api/v1$path"; WebSession = $session; UseBasicParsing = $true }
     if ($null -ne $body) { $req.ContentType = 'application/json'; $req.Body = ($body | ConvertTo-Json) }
     $status = 0; $json = $null
     try {
@@ -63,7 +63,7 @@ try {
     Expect 'Wrong password' (Call POST '/auth/login' @{ username = $user; password = "$password-wrong" }) 401
     Expect 'Correct login' (Call POST '/auth/login' @{ username = $user; password = $password }) 204
     Expect 'Session works' (Call GET '/auth/me') 200
-    Expect 'Swagger definition' (Call GET '/docs-json') 200
+    Expect 'Swagger definition' ([pscustomobject]@{ Status = [int](Invoke-WebRequest "$base/api/docs-json" -WebSession $session -UseBasicParsing).StatusCode }) 200
 
     Write-Host "`n== Weeks and planning ==" -ForegroundColor Cyan
     $r = Call GET '/weeks/current'
@@ -73,23 +73,23 @@ try {
     Expect 'Empty title' (Call POST "/weeks/$week/tasks" @{ title = '   ' }) 400
 
     $big = Add-Task $today 'Big task'
-    Expect 'Assign before confirming' (Set-Slot $big $today 'BIG') 400
-    Expect 'Confirm drafts' (Call POST "/weeks/$week/confirm") 201
-    Expect 'Assign before choosing a method' (Set-Slot $big $today 'BIG') 400
+    Expect 'Assign before confirming' (Set-Slot $big $today 'BIG') 409
+    Expect 'Confirm drafts' (Call POST "/weeks/$week/confirm") 200
+    Expect 'Assign before choosing a method' (Set-Slot $big $today 'BIG') 409
     Expect 'Choose 1-3-5' (Call PUT "/days/$(Get-Iso $today)/method" @{ method = 'ONE_THREE_FIVE' }) 200
     Expect 'Assign the big task' (Set-Slot $big $today 'BIG') 200
-    Expect 'Second big task is refused' (Set-Slot (Add-Task $today 'Big 2') $today 'BIG') 400
+    Expect 'Second big task is refused' (Set-Slot (Add-Task $today 'Big 2') $today 'BIG') 409
     Expect 'TOP slot is refused on a 1-3-5 day' (Set-Slot (Add-Task $today 'Top') $today 'TOP') 400
     Expect 'Bonus 1' (Set-Slot (Add-Task $today 'Bonus 1') $today 'BONUS') 200
     Expect 'Bonus 2' (Set-Slot (Add-Task $today 'Bonus 2') $today 'BONUS') 200
-    Expect 'Bonus 3 is refused' (Set-Slot (Add-Task $today 'Bonus 3') $today 'BONUS') 400
-    Expect 'Method cannot change under assigned tasks' (Call PUT "/days/$(Get-Iso $today)/method" @{ method = 'TOP_THREE' }) 400
+    Expect 'Bonus 3 is refused' (Set-Slot (Add-Task $today 'Bonus 3') $today 'BONUS') 409
+    Expect 'Method cannot change under assigned tasks' (Call PUT "/days/$(Get-Iso $today)/method" @{ method = 'TOP_THREE' }) 409
 
     Write-Host "`n== Finishing tasks ==" -ForegroundColor Cyan
     Expect 'Finish today''s task' (Call PUT "/tasks/$big/completion") 200
     $day = Get-Day $today
     Report 'Score is 100% and ignores bonus tasks' ($day.score.percent -eq 100 -and $day.score.planned -eq 1)
-    Expect 'Finished task cannot be deleted' (Call DELETE "/tasks/$big") 400
+    Expect 'Finished task cannot be deleted' (Call DELETE "/tasks/$big") 409
     Expect 'Untick' (Call DELETE "/tasks/$big/completion") 200
     Report 'Score returns to 0%' ((Get-Day $today).score.percent -eq 0)
 
@@ -102,7 +102,7 @@ try {
     $ahead2 = Add-Task $tomorrow 'Tomorrow 2'; $null = Set-Slot $ahead2 $tomorrow 'TOP'
     $far = Add-Task $later 'Later'; $null = Set-Slot $far $later 'TOP'
     Expect 'Finish 1 task from tomorrow' (Call PUT "/tasks/$ahead1/completion") 200
-    Expect 'A second one is refused' (Call PUT "/tasks/$ahead2/completion") 400
+    Expect 'A second one is refused' (Call PUT "/tasks/$ahead2/completion") 409
     Expect 'The day after tomorrow is refused' (Call PUT "/tasks/$far/completion") 400
     Report 'Task is marked as done early' (((Get-Day $tomorrow).tasks | Where-Object { $_.id -eq $ahead1 }).status -eq 'early')
     Expect 'Delete an unfinished future task' (Call DELETE "/tasks/$far") 204
@@ -111,15 +111,15 @@ try {
     $read = Add-Challenge 'Read 10 pages'
     $entry = Get-EntryId $today $read
     Expect 'Tick today' (Call PUT "/challenge-entries/$entry/completion") 200
-    Expect 'Ticked challenge cannot be deleted' (Call DELETE "/challenges/$read") 400
+    Expect 'Ticked challenge cannot be deleted' (Call DELETE "/challenges/$read") 409
     if ($daysLeft -gt 1) {
-        Expect 'Tomorrow is not open yet' (Call PUT "/challenge-entries/$(Get-EntryId $tomorrow $read)/completion") 400
+        Expect 'Tomorrow is not open yet' (Call PUT "/challenge-entries/$(Get-EntryId $tomorrow $read)/completion") 409
         $r = Call POST "/challenges/$read/stop"
-        Expect 'Stop a challenge' $r 201
+        Expect 'Stop a challenge' $r 200
         Report 'Only the remaining days are removed' ($r.Json.removedDays -eq ($daysLeft - 1))
         Report 'Today''s tick is kept' ($null -ne (Get-EntryId $today $read))
     } else {
-        Expect 'Nothing left to stop on Saturday' (Call POST "/challenges/$read/stop") 400
+        Expect 'Nothing left to stop on Saturday' (Call POST "/challenges/$read/stop") 409
     }
     $temp = Add-Challenge 'Added by mistake'
     Expect 'Delete a challenge with no history' (Call DELETE "/challenges/$temp") 204

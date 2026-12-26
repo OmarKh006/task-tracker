@@ -10,7 +10,11 @@ import { StatsController } from './stats';
 import { ReportsService } from './reports/reports.service';
 import { TelegramController, TelegramService } from './reports/telegram';
 import { PlanningController } from './planning/planning.controller';
-import { PlanningService } from './planning/planning.service';
+import { ChallengesService } from './planning/challenges.service';
+import { PlanningContext } from './planning/planning.context';
+import { TasksService } from './planning/tasks.service';
+import { WeeksService } from './planning/weeks.service';
+import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 
 @Module({
@@ -21,11 +25,20 @@ import { PrismaService } from './prisma.service';
     }),
     ThrottlerModule.forRoot([{ limit: 100, ttl: 60_000 }]),
   ],
-  controllers: [AuthController, PlanningController, TelegramController, StatsController],
+  controllers: [
+    HealthController,
+    AuthController,
+    PlanningController,
+    TelegramController,
+    StatsController,
+  ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     PrismaService,
-    PlanningService,
+    PlanningContext,
+    WeeksService,
+    TasksService,
+    ChallengesService,
     TelegramService,
     ReportsService,
   ],

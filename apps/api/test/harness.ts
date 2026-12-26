@@ -58,7 +58,7 @@ export async function createHarness() {
   const app = module.createNestApplication({ logger: false });
   configureApp(app);
   await app.listen(0);
-  const base = `${(await app.getUrl()).replace('[::1]', 'localhost')}/api`;
+  const base = `${(await app.getUrl()).replace('[::1]', 'localhost')}/api/v1`;
   const db = app.get(PrismaService);
   let cookie = '';
 

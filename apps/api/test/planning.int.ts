@@ -24,7 +24,7 @@ test('a missed task is carried over and earns half when finished late', async ()
   let week = (await h.call('GET', `/weeks/${WEEK}`)).body;
   assert.equal(week.days[0].tasks[0].status, 'missed');
   assert.equal(week.days[2].carried[0].id, id);
-  assert.equal((await h.call('DELETE', `/tasks/${id}`)).status, 400);
+  assert.equal((await h.call('DELETE', `/tasks/${id}`)).status, 409);
 
   await h.call('PUT', `/tasks/${id}/completion`);
   week = (await h.call('GET', `/weeks/${WEEK}`)).body;
@@ -38,7 +38,7 @@ test('only one task from tomorrow can be finished', async () => {
   const first = await h.plan(WEEK, '2026-12-21', 'TOP', 'One');
   const second = await h.plan(WEEK, '2026-12-21', 'TOP', 'Two');
   assert.equal((await h.call('PUT', `/tasks/${first}/completion`)).status, 200);
-  assert.equal((await h.call('PUT', `/tasks/${second}/completion`)).status, 400);
+  assert.equal((await h.call('PUT', `/tasks/${second}/completion`)).status, 409);
 });
 
 test('a challenge can be made up for half until the week ends', async () => {
@@ -55,7 +55,7 @@ test('a challenge can be made up for half until the week ends', async () => {
   assert.equal(week.challengeScore.earned, 0.5);
 
   h.clock.set('2026-12-27 00:05');
-  assert.equal((await h.call('PUT', `/challenge-entries/${tuesday}/completion`)).status, 400);
+  assert.equal((await h.call('PUT', `/challenge-entries/${tuesday}/completion`)).status, 409);
 });
 
 test('stopping a challenge keeps the earlier days', async () => {
@@ -64,4 +64,13 @@ test('stopping a challenge keeps the earlier days', async () => {
   const stopped = await h.call('POST', `/challenges/${body.id}/stop`);
   assert.equal(stopped.body.removedDays, 4);
   assert.equal(await h.db.challengeEntry.count(), 3);
+});
+
+test('simultaneous requests cannot overfill a slot', async () => {
+  const first = await h.plan(WEEK, WEEK, 'BIG', 'One');
+  await h.call('PATCH', `/tasks/${first}`, { day: null });
+  const { body } = await h.call('POST', `/weeks/${WEEK}/tasks`, { title: 'Two' });
+  const move = (id: number) => h.call('PATCH', `/tasks/${id}`, { day: WEEK, slot: 'BIG' });
+  const results = await Promise.all([move(first), move(body.id)]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
 });

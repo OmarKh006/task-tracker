@@ -9,4 +9,5 @@
 - Missed, late and carried states are calculated from a task's day and completion time, not stored.
 - `ReportsService` checks every minute for due messages, so startup, wake-up and reconnection
   need no special handling. The `report` table prevents repeat sends.
-- The `report.needs_update` column is currently unused.
+- Routes live under `/api/v1`. Errors share one shape; rule conflicts return 409.
+- Changes that depend on slot limits run one at a time, using a PostgreSQL advisory lock.

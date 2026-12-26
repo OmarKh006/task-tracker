@@ -1,6 +1,6 @@
 /** Calls the API. Sends the user to the login page if the session has ended. */
 export async function api<T = unknown>(method: string, path: string, body?: object): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`/api/v1${path}`, {
     method,
     cache: 'no-store',
     headers: body ? { 'Content-Type': 'application/json' } : undefined,

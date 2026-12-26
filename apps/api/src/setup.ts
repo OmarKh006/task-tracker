@@ -5,10 +5,12 @@ import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
 import { SESSION_COOKIE } from './auth/auth.guard';
 import { env } from './env';
+import { ApiExceptionFilter } from './error.filter';
 
 /** Everything the running app and the integration tests must configure the same way. */
 export function configureApp(app: INestApplication) {
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api/v1');
+  app.useGlobalFilters(new ApiExceptionFilter());
   app.use(cookieParser());
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
