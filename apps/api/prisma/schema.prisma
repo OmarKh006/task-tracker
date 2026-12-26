@@ -7,24 +7,25 @@ datasource db {
 }
 
 enum WeekStatus {
+ 
   DRAFT
   PLANNED
 }
-
 enum Method {
+ 
   ONE_THREE_FIVE
   TOP_THREE
 }
-
 enum Slot {
+ 
   BIG
   MEDIUM
   SMALL
   TOP
   BONUS
 }
-
 enum ReportType {
+ 
   PLANNING
   DAILY
   WEEKLY_TASKS
@@ -89,7 +90,6 @@ model Report {
   periodKey         String     @map("period_key")
   telegramMessageId String?    @map("telegram_message_id")
   sentAt            DateTime?  @map("sent_at") @db.Timestamptz
-  needsUpdate       Boolean    @default(false) @map("needs_update")
   @@unique([type, periodKey])
   @@map("report")
 }

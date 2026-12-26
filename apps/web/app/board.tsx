@@ -59,6 +59,33 @@ function Add({ label, onAdd }: { label: string; onAdd: (title: string) => void }
   );
 }
 
+function Title({ task, run }: { task: { id: number; title: string }; run: Run }) {
+  const [draft, setDraft] = useState<string>();
+  if (draft === undefined) {
+    return (
+      <>
+        <span>{task.title}</span>
+        <button type="button" onClick={() => setDraft(task.title)}>
+          Edit
+        </button>
+      </>
+    );
+  }
+  return (
+    <form
+      className="row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run('PATCH', `/tasks/${task.id}`, { title: draft });
+        setDraft(undefined);
+      }}
+    >
+      <input aria-label="Title" value={draft} onChange={(e) => setDraft(e.target.value)} required />
+      <button>Save</button>
+    </form>
+  );
+}
+
 function Draft({
   task,
   days,
@@ -72,7 +99,7 @@ function Draft({
   const method = days.find((d) => d.date === date)?.method;
   return (
     <li className="row">
-      <span>{task.title}</span>
+      <Title task={task} run={run} />
       <select aria-label="Day" value={date} onChange={(e) => setDate(e.target.value)}>
         <option value="">Day…</option>
         {days.map((d) => (
@@ -105,8 +132,9 @@ function TaskRow({ task, run }: { task: Task; run: Run }) {
           checked={done}
           onChange={() => run(done ? 'DELETE' : 'PUT', `/tasks/${task.id}/completion`)}
         />
-        {task.title}
+        <span className="sr">{task.title}</span>
       </label>
+      <Title task={task} run={run} />
       <small>
         {task.slot} · {task.status}
       </small>

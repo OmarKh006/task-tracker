@@ -3,7 +3,7 @@ import { ReportType } from '@prisma/client';
 import { Resvg } from '@resvg/resvg-js';
 import { Clock } from '../clock';
 import { env } from '../env';
-import { PlanningService } from '../planning/planning.service';
+import { WeeksService } from '../planning/weeks.service';
 import { PrismaService } from '../prisma.service';
 import { addDays, score, sundayOf } from '../rules';
 import { chartSvg, dailyText, scoreText } from './format';
@@ -11,7 +11,7 @@ import { TelegramService } from './telegram';
 
 const LOOKBACK_DAYS = 60;
 const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-type Week = Awaited<ReturnType<PlanningService['getWeek']>>;
+type Week = Awaited<ReturnType<WeeksService['getWeek']>>;
 interface Item {
   at: string;
   type: ReportType;
@@ -32,7 +32,7 @@ export class ReportsService implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     private readonly db: PrismaService,
-    private readonly planning: PlanningService,
+    private readonly weeks: WeeksService,
     private readonly telegram: TelegramService,
     private readonly clock: Clock,
   ) {}
@@ -89,7 +89,7 @@ export class ReportsService implements OnModuleInit, OnModuleDestroy {
 
     const cache = new Map<string, Promise<Week>>();
     const week = (start: string) => {
-      if (!cache.has(start)) cache.set(start, this.planning.getWeek(start));
+      if (!cache.has(start)) cache.set(start, this.weeks.getWeek(start));
       return cache.get(start)!;
     };
     const app = env('APP_NAME');
