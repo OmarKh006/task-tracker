@@ -1,9 +1,12 @@
 # Architecture
 
-`web` (Next.js) forwards `/api` to `api` (NestJS), which stores data in `db` (PostgreSQL).
-Only `web` is published, and only on this computer (127.0.0.1).
+    Browser -> web (Next.js) --/api--> api (NestJS) -> db (PostgreSQL)
+                                        \-> Telegram
 
-All API routes require a session unless marked `@Public()`. The session is a signed,
-HTTP-only, same-site cookie valid for 7 days. Login is limited to 5 attempts per minute.
-
-Out of scope: VPS or other always-on hosting, and a mobile version.
+- Only `web` is published, on 127.0.0.1.
+- Every API route needs a session cookie unless marked `@Public()`; login is rate limited.
+- Business rules are pure functions in `apps/api/src/rules.ts`, covered by unit tests.
+- Missed, late and carried states are calculated from a task's day and completion time, not stored.
+- `ReportsService` checks every minute for due messages, so startup, wake-up and reconnection
+  need no special handling. The `report` table prevents repeat sends.
+- The `report.needs_update` column is currently unused.

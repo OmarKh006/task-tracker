@@ -143,6 +143,13 @@ try {
         $page = Invoke-WebRequest "$base$path" -WebSession $session -UseBasicParsing
         Report "Page $path loads" ($page.StatusCode -eq 200)
     }
+
+    Write-Host "`n== Repository (stage 5) ==" -ForegroundColor Cyan
+    foreach ($file in 'README.md', 'docs/architecture.md', '.github/workflows/ci.yml', 'apps/api/package-lock.json', 'apps/web/package-lock.json') {
+        Report "$file exists" (Test-Path $file)
+    }
+    Report '.env is not tracked by Git' (-not (& git ls-files .env))
+    Report '.env was never committed' (-not (& git log --all --oneline -- .env))
 } catch {
     Report "Script stopped: $($_.Exception.Message)" $false
 } finally {
