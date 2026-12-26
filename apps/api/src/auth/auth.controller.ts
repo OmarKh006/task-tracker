@@ -1,4 +1,13 @@
-import { Body, Controller, Get, HttpCode, Post, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
@@ -35,7 +44,10 @@ export class AuthController {
     const userOk = matches(dto.username, env('APP_USERNAME'));
     const passOk = matches(dto.password, env('APP_PASSWORD'));
     if (!userOk || !passOk) throw new UnauthorizedException('Wrong username or password');
-    res.cookie(SESSION_COOKIE, await this.jwt.signAsync({ sub: 'owner' }), { ...cookie, maxAge: WEEK_MS });
+    res.cookie(SESSION_COOKIE, await this.jwt.signAsync({ sub: 'owner' }), {
+      ...cookie,
+      maxAge: WEEK_MS,
+    });
   }
 
   @Public()

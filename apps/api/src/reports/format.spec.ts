@@ -4,7 +4,10 @@ import { chartSvg, dailyText } from './format';
 
 test('daily report separates open from missed', () => {
   const day = {
-    date: '2026-12-25', score: { earned: 0, planned: 1, percent: 0 }, carried: [], challenges: [],
+    date: '2026-12-25',
+    score: { earned: 0, planned: 1, percent: 0 },
+    carried: [],
+    challenges: [],
     tasks: [{ title: 'Study', slot: 'BIG', status: 'open', doneOn: null }],
   };
   assert.match(dailyText('App', day, [], '2026-12-25'), /still open Study/);

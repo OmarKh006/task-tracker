@@ -19,7 +19,8 @@ export function taskStatus(day: string, doneOn: string | null, today: string) {
   if (!doneOn) return day < today ? 'missed' : 'open';
   return doneOn < day ? 'early' : doneOn > day ? 'late' : 'done';
 }
-export const taskPoints = (day: string, doneOn: string | null) => (!doneOn ? 0 : doneOn <= day ? 1 : 0.5);
+export const taskPoints = (day: string, doneOn: string | null) =>
+  !doneOn ? 0 : doneOn <= day ? 1 : 0.5;
 
 /** A challenge day can be ticked from that day until the end of its week. */
 export const challengeOpen = (date: string, today: string) =>
@@ -27,5 +28,9 @@ export const challengeOpen = (date: string, today: string) =>
 
 export function score(points: number[]) {
   const earned = points.reduce((a, b) => a + b, 0);
-  return { earned, planned: points.length, percent: points.length ? Math.round((earned / points.length) * 100) : null };
+  return {
+    earned,
+    planned: points.length,
+    percent: points.length ? Math.round((earned / points.length) * 100) : null,
+  };
 }
