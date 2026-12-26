@@ -1,0 +1,21 @@
+# Integration tests with a throwaway database. Nothing here touches your real data or .env secrets.
+#   docker compose -p tracker-int -f docker-compose.integration.yml run --build --rm tests
+services:
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+      POSTGRES_DB: tracker_test
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tracker -d tracker_test']
+      interval: 2s
+      retries: 30
+  tests:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql://tracker:tracker@test-db:5432/tracker_test
+    command: sh -c "npx prisma migrate deploy && npm run test:int"
+    depends_on:
+      test-db: { condition: service_healthy }

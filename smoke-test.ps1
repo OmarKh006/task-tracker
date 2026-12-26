@@ -158,6 +158,12 @@ try {
     }
     & docker @compose exec -T api npm run format:check
     Report 'api formatting' ($LASTEXITCODE -eq 0)
+
+    Write-Host "`n== Integration tests (polish phase 2) ==" -ForegroundColor Cyan
+    $int = @('compose', '-p', 'tracker-int', '-f', 'docker-compose.integration.yml')
+    & docker @int run --build --rm tests
+    Report 'Integration tests' ($LASTEXITCODE -eq 0)
+    & docker @int down
 } catch {
     Report "Script stopped: $($_.Exception.Message)" $false
 } finally {

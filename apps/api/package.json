@@ -8,7 +8,8 @@
     "test": "node --test dist/rules.spec.js dist/reports/format.spec.js dist/clock.spec.js",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:int": "tsc -p tsconfig.test.json && node --test --test-concurrency=1 dist-test/test/*.int.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -35,6 +36,7 @@
     "eslint-config-prettier": "^10.0.0",
     "prettier": "^3.0.0",
     "typescript": "^5.7.0",
-    "typescript-eslint": "^8.0.0"
+    "typescript-eslint": "^8.0.0",
+    "@nestjs/testing": "^11.0.0"
   }
 }
